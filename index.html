@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ArNote Taker | Calendar Notes</title>
+ <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="m9 15.5 2 2 4-4.5"/></svg>
+        </div>
+        <div>
+          <h1>Calendar Notes</h1>
+          <p>Bikram Sambat &amp; Gregorian · stored privately in your browser</p>
+        </div>
+      </div>
+      <div class="today-chip" aria-live="polite">
+        <span class="pulse" aria-hidden="true"></span>
+        <div>
+          <div class="t-main" id="todayMain">—</div>
+          <div class="t-sub" id="todaySub">—</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="Summary">
+      <div class="stat" style="--c:#4f46e5"><div class="stat-label">Dates with notes</div><div id="statDates" class="stat-value">0</div></div>
+      <div class="stat" style="--c:#0ea5e9"><div class="stat-label">Total notes</div><div id="statTotal" class="stat-value">0</div></div>
+      <div class="stat" style="--c:#f59e0b"><div class="stat-label">Pending tasks</div><div id="statPending" class="stat-value">0</div></div>
+      <div class="stat" style="--c:#10b981"><div class="stat-label">Upcoming notes</div><div id="statFuture" class="stat-value">0</div></div>
+      <div class="stat" style="--c:#8b5cf6">
+        <div class="stat-label">Browser storage</div>
+        <div id="statStorage" class="stat-value small">—</div>
+        <div class="meter"><i id="storageFill"></i></div>
+      </div>
+    </section>
+
+    <main class="app">
+      <section class="card" aria-label="Calendar">
+        <div class="cal-nav">
+          <button id="prevBtn" class="btn icon" type="button" aria-label="Previous month" title="Previous month (PageUp)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <select id="monthSelect" class="field" aria-label="Month"></select>
+          <select id="yearSelect" class="field" aria-label="Year"></select>
+          <button id="nextBtn" class="btn icon" type="button" aria-label="Next month" title="Next month (PageDown)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <span class="spacer"></span>
+          <button id="todayBtn" class="btn primary" type="button" title="Jump to today (T)">Today</button>
+        </div>
+
+        <h2 id="monthLabel" class="month-title"></h2>
+        <div id="monthSub" class="month-sub"></div>
+
+        <div class="weekdays" aria-hidden="true">
+          <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div class="sat">Sat</div>
+        </div>
+        <div id="daysGrid" class="days" role="grid" aria-label="Month days"></div>
+
+        <div class="legend">
+          <span><i style="background:var(--today)"></i>Today</span>
+          <span><i style="background:var(--sat-bg);border:1px solid var(--sat-border)"></i>Saturday</span>
+          <span><i style="background:var(--pending-bg)"></i>Pending</span>
+          <span><i style="background:var(--done-bg)"></i>Done</span>
+        </div>
+        <div class="hint">Keyboard: <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> move day · <kbd>PgUp</kbd> <kbd>PgDn</kbd> change month · <kbd>T</kbd> today</div>
+
+        <div class="backup">
+          <span class="lbl">Backup</span>
+          <select id="exportScope" class="field" aria-label="Export scope"></select>
+          <button id="exportBtn" class="btn" type="button">Export JSON</button>
+          <label class="btn" style="cursor:pointer">
+            Import JSON
+            <input id="importInput" type="file" accept="application/json,.json" hidden />
+          </label>
+        </div>
+      </section>
+
+      <div class="stack">
+        <section class="card" aria-label="Selected date">
+          <div class="sel-head">
+            <div>
+              <h2 id="selTitle">—</h2>
+              <div id="selSub" class="sel-sub"></div>
+            </div>
+            <div class="sel-right">
+              <span id="relPill" class="pill today">Today</span>
+              <span id="selCount" class="sel-count"></span>
+            </div>
+          </div>
+          <form id="noteForm" class="note-form">
+            <input id="titleInput" class="field" type="text" placeholder="Note or task title" maxlength="200" required />
+            <textarea id="bodyInput" class="field" rows="2" placeholder="Details (optional)"></textarea>
+            <button class="btn primary" type="submit">+ Add note</button>
+          </form>
+          <div id="notesList" class="notes"></div>
+        </section>
+
+        <section class="card" aria-label="Timeline">
+          <div class="tl-head">
+            <h2 class="card-title">All notes</h2>
+            <div class="tabs" role="tablist">
+              <button class="tab" role="tab" data-tab="upcoming" aria-selected="true">Upcoming</button>
+              <button class="tab" role="tab" data-tab="past" aria-selected="false">Past</button>
+              <button class="tab" role="tab" data-tab="pending" aria-selected="false">Pending</button>
+            </div>
+          </div>
+          <div id="timelineList" class="tl"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
